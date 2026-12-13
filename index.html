@@ -380,7 +380,7 @@
       var WEAK = ((navigator.hardwareConcurrency || 8) <= 4) || ((navigator.deviceMemory || 8) <= 3);
       var TOUCH = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024); /* v138: a Galaxy A16 reports 8 cores, so WEAK alone never fired on Sifat's phone — touch is the real weak-GPU signal */
       var renderer = new THREE.WebGLRenderer({ antialias: true, /* v142 unconditional: WEAK heuristic must not silently kill MSAA on a phone */ powerPreference: "high-performance" }); /* v142 CLARITY: MSAA back ON on touch (v138 off = ঝিরঝির shimmering edges on Sifat A16); structural cuts carry the perf */
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (WEAK || TOUCH) ? 1.2 : 1.5)); /* v142 CLARITY: touch starts DPR 1.2 (v138-141 DPR 1 then governor 0.65 = ঝাপসা blurry) */
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (WEAK || TOUCH) ? 1.0 : 1.5)); /* v142 CLARITY: touch starts DPR 1.2 (v138-141 DPR 1 then governor 0.65 = ঝাপসা blurry) */
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -6899,9 +6899,9 @@
       penRest.position.set(0.55, 0.775, 0.18); regTable.add(penRest); /* the pen rests in a small brass holder, like a real desk set */
       function regSeat(x){
         var stool = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.07, 12), regTop.material);
-        stool.position.set(x, 0.44, 16.85); scene.add(stool);
+        stool.position.set(x, 0.44, 15.15); /* v147: stool on the SHOP side (north) of the table — keepers sit BEHIND the table facing the visitor, not on the road side facing the road with the table behind them (Sifat phone report) */ scene.add(stool);
         var sleg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.42, 8), rackMat);
-        sleg.position.set(x, 0.21, 16.85); scene.add(sleg);
+        sleg.position.set(x, 0.21, 15.15); scene.add(sleg);
       }
       regSeat(8.85); regSeat(9.95);
       /* BOTH register characters are SEATED at the table, like the two
@@ -6995,7 +6995,7 @@
          who saw only the backs of their heads and shirts, never their
          faces or ID cards (driveBB, shotsBB/01-pre-reg.png). The model
          faces +Z at rotation 0, so 0 is the south-facing seat. */
-      regMale.g.position.set(8.85, -0.45, 16.85); regMale.g.rotation.y = 0;
+      regMale.g.position.set(8.85, -0.45, 15.15); regMale.g.rotation.y = 0; /* v147: north/shop side of table (z 15.15, table z 16.0), facing +Z across the table toward the visitor standing on the road side — was z 16.85 on the road side facing the road, table behind him */
       /* the keepers are staff too: every other staff member in the
          store wears a personal ID card, and these two had none at all */
       idCard(regMale, "Rafiqul Islam", "REGISTER KEEPER", "#b87a52", "#2a6fd4");
@@ -7038,7 +7038,7 @@
       var regMark = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.74, 36), new THREE.MeshBasicMaterial({ color: 0xffc42e, transparent: true, opacity: .8, side: THREE.DoubleSide }));
       regMark.rotation.x = -Math.PI / 2; regMark.position.set(9.4, 0.03, 16.6); scene.add(regMark);
       var regFemale = makePerson({ shirt:0xd14d7a, pants:0x2b3247, skin:0xd09a6a, female:true });
-      regFemale.g.position.set(9.95, -0.45, 16.85); regFemale.g.rotation.y = 0; /* south, across the table, same as Rafiqul — see his note above */
+      regFemale.g.position.set(9.95, -0.45, 15.15); regFemale.g.rotation.y = 0; /* v147: shop side of table, facing visitor across it, same as Rafiqul */ /* south, across the table, same as Rafiqul — see his note above */
       /* her card goes on BEFORE she sits: idCard reads the standing
          dress to choose the on-dress pose, then seatRegister re-hangs
          it on the seat skirt's slope (see seatCardPose) */
@@ -7304,7 +7304,7 @@
           var rp = regLeave.p; regLeave.t += rdt;
           rp.legL.rotation.x *= 0.9; rp.legR.rotation.x *= 0.9; rp.kneeL.rotation.x *= 0.9; rp.kneeR.rotation.x *= 0.9;
           if (regLeave.t > 0.5){
-            var toL = new THREE.Vector3(10.5, 0.1, 19.5).sub(rp.g.position); toL.y = 0;
+            var toL = ((rp.g.position.x < 10.7 && rp.g.position.z < 17.0) ? new THREE.Vector3(11.3, 0.1, 15.6) : new THREE.Vector3(10.5, 0.1, 19.5)).sub(rp.g.position); /* v147: walk around the east end of the table first — from the shop-side seat a straight line to the road crosses the table */ toL.y = 0;
             if (toL.length() > 0.4){ toL.normalize(); rp.g.position.addScaledVector(toL, rdt * 1.5); rp.g.rotation.y = Math.atan2(toL.x, toL.z); rp.speed = 1; swing(rp, rdt, t, 0.45); }
           }
           if (regLeave.t > 2.4){
@@ -7784,7 +7784,7 @@
           kp.armR.rotation.z = -2.2 + Math.sin(t * 8) * 0.3;
           if (escort.t > 3.2){ escort.phase = "back"; kp.armR.rotation.z = 0; }
         } else if (escort.phase === "back"){
-          var seat = kp === regFemale ? new THREE.Vector3(9.95, -0.3, 16.85) : new THREE.Vector3(8.85, -0.3, 16.85);
+          var seat = kp === regFemale ? new THREE.Vector3(9.95, -0.3, 15.15) : new THREE.Vector3(8.85, -0.3, 15.15); /* v147 shop-side seat */
           if (walkTo(kp, seat, dt, 1.45)){
             kp.g.rotation.y = 0; /* back in the seat, facing south across the table toward the next visitor — not Math.PI (backs turned) */
             seatRegister(kp); /* seated again — skirt draped over her bent legs if the keeper is her */
@@ -8401,7 +8401,7 @@
       var LAMP_POSTS140 = [[-20,19.3],[-12,19.3],[12,19.3],[20,19.3],[-20,32.7],[-12,32.7],[12,32.7],[20,32.7]]; /* v140 */
       var qBase = (WEAK || TOUCH) ? 2 : 0; /* v138 touch starts light; governor raises only after calm windows */
       var qTier = qBase, qFrames = 0, qTime = 0, qUpStreak = 0, qCoolUntil140 = 0; var frameNo138 = 0; /* v140 cooldown */
-      var qDprs = [1.5, 1.3, 1.2, 1.05, 0.9]; /* v142 CLARITY DPR floor 0.9 (v140 tier4 0.65 = blurry); touch start tier2 = DPR 1.2; tier3/4 cut mirror rate + LOD instead of resolution */
+      var qDprs = [1.5, 1.25, 1.0, 0.92, 0.85]; /* v147 LAG (Sifat A16 'lag dey'): touch start DPR 1.0, floor 0.85 — MSAA stays ON, anisotropy 4/8 and full-res textures untouched, so no v141 blur/shimmer */ /* v142 CLARITY DPR floor 0.9 (v140 tier4 0.65 = blurry); touch start tier2 = DPR 1.2; tier3/4 cut mirror rate + LOD instead of resolution */
       function applyTier(n){
         qTier = n;
         var lowQ = (typeof crState !== "undefined" && crState.qualityLow);
@@ -8520,16 +8520,16 @@
           if (!firstFrameAt) firstFrameAt = nowMsR; /* the store is on screen from this frame — the reload farewell times itself from here */
           /* governor: judge the average frame every ~1.5 s of frames */
           qFrames++; qTime += frameRealDt; /* v138 real frame time, not the clamped dt */
-          if (qFrames >= 30){ /* v142 judge every 30 frames, drops are one tier at a time and never in the first 3 s (load/compile hitches must not tank clarity) */
+          if (qFrames >= 20){ /* v147 judge every 20 frames, react sooner */ /* v142 judge every 30 frames, drops are one tier at a time and never in the first 3 s (load/compile hitches must not tank clarity) */
             var qAvg = qTime / qFrames; qFrames = 0; qTime = 0;
-            if (qAvg > 0.066 && qTier < 4 && nowMsR - firstFrameAt > 3000){ applyTier(qTier + 1); qUpStreak = 0; qCoolUntil140 = nowMsR + 10000; } /* v142 tier 4 only under ~15 fps sustained */
-            else if (qAvg > 0.034 && qTier < 3 && nowMsR - firstFrameAt > 3000){ applyTier(qTier + 1); qUpStreak = 0; qCoolUntil140 = nowMsR + 10000; }  /* v142 slower than ~29 fps sustained — lighten one tier (DPR 1.05, still clear) */
+            if (qAvg > 0.05 && qTier < 4 && nowMsR - firstFrameAt > 2000){ applyTier(qTier + 1); qUpStreak = 0; qCoolUntil140 = nowMsR + 10000; } /* v142 tier 4 only under ~15 fps sustained */
+            else if (qAvg > 0.033 && qTier < 4 && nowMsR - firstFrameAt > 2000){ applyTier(qTier + 1); qUpStreak = 0; qCoolUntil140 = nowMsR + 10000; }  /* v142 slower than ~29 fps sustained — lighten one tier (DPR 1.05, still clear) */
             else if (qAvg < 0.0155 && qTier > qBase && nowMsR > qCoolUntil140){
               /* v140 hysteresis: never raise above the touch start tier
                  (qBase), never within 10 s of a drop, and only after six
                  calm windows in a row — raising re-compiles shaders and
                  oscillation is worse than staying light */
-              if (++qUpStreak >= 6){ applyTier(qTier - 1); qUpStreak = 0; }
+              if (++qUpStreak >= 8){ applyTier(qTier - 1); qUpStreak = 0; }
             } else qUpStreak = 0;
           }
           if (turnDir){ if (viewMode === 0) yaw += turnDir * dt * 1.7; else orbitYaw += turnDir * dt * 1.7; }
@@ -8966,7 +8966,7 @@
 
           frameNo138++;
           if (frameNo138 === 1 || (frameNo138 % 20) === 0){ /* v138 detail LOD sweep from frame 1, then 3x/sec */
-            var lodD138 = (qTier >= 4) ? 25 : (TOUCH ? 49 : 100); /* v140 tier4 detail 5 m; else 7 m touch / 10 m desktop (squared) */
+            var lodD138 = (qTier >= 4) ? 25 : (TOUCH ? 36 : 100); /* v147 micro-detail LOD 6m touch */ /* v140 tier4 detail 5 m; else 7 m touch / 10 m desktop (squared) */
             for (var li138 = 0; li138 < allPeople.length; li138++){
               var lp138 = allPeople[li138];
               if (!lp138.g || !lp138.setDetail) continue;
@@ -8977,7 +8977,7 @@
               if (typeof crInner139 !== "undefined" && crInner139) crInner139.visible = !!(crUnlocked || inCR); /* v139 control-room interior only drawn when unlocked/inside (door leaf, sign, PIN pad stay) */
             }
           }
-          if (!TOUCH || (frameNo138 % ((qTier >= 4) ? 3 : 2)) === 0) renderMirrorReflection(); /* v140 mirror 1/3 at tier4, else 1/2 on touch */
+          if (!TOUCH || (frameNo138 % ((qTier >= 4) ? 4 : 3)) === 0) renderMirrorReflection(); /* v147 mirror every 3rd frame on touch (RT still 768) */ /* v140 mirror 1/3 at tier4, else 1/2 on touch */
           if (renderer.shadowMap.enabled && (frameNo138 % 4) === 0) renderer.shadowMap.needsUpdate = true; /* v138 throttled shadow re-render */
           renderer.render(scene, camera);
         } catch(err){ showErr(err.message || String(err)); /* never rethrow: the next frame is already scheduled, so one bad frame must not flood the console or freeze the store behind an error box */ }
