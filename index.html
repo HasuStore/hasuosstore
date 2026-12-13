@@ -6734,7 +6734,7 @@
       /* live catalog icons: refresh from the live catalog when it loads, bundled icons are the fallback */
       (function(){
         try {
-          fetch("https://hasustore.github.io/hasustore/catalog.json", { cache: "no-store" }).then(function(r){
+          fetch("https://raw.githubusercontent.com/HasuStore/hasustore/main/catalog.json", { cache: "no-store" }).then(function(r){
             if (!r.ok) return null; return r.json();
           }).then(function(data){
             if (!data) return;
