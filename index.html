@@ -1699,7 +1699,7 @@
         waistband.rotation.x = Math.PI/2; waistband.scale.set(1, 0.54, 1); /* v119 */ /* v118 */ waistband.position.set(0, 1.12, 0); torso.add(waistband); /* v116 — sits in the waist dip */
         /* v116fix3 — pecs/deltoids flattened after the portraits drive: the v116 pec mounds (z-scale 0.42, ~7 mm proud of the chest ellipse) read unambiguously as breasts on every male character and the deltoids as shoulder pads. On males the pec is now a broad, near-flush chest plane (z-scale 0.20, front ~flush with the lathe chest at its x) and the deltoid is shrunk into the shoulder line (x extent 0.269 vs the shoulder sphere's 0.265). Female characters keep the v116 shaping untouched — it sits under the dress lathe, which carries the bust silhouette. Waist taper unchanged. */
         [-1,1].forEach(function(ps2){ /* v117 — male pec mounds REMOVED entirely (even flattened they read breast-like and males read bustier than females; the torso lathe taper carries the chest now). Female shaping kept, slightly flatter, under the dress. Deltoids shrunk inside the shoulder sphere line so no shoulder pads. */
-          if (opt.female){ var pec = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), shirt); pec.scale.set(1.05, 0.78, 0.36); pec.position.set(0.088 * ps2, 1.375, 0.082); torso.add(pec); }
+          /* v148 MODESTY (Sifat): female chest mounds REMOVED entirely — flat modest chest, loose clothing silhouette only */
           var delt = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), shirt);
           delt.scale.set(0.47, 0.97, 0.55); delt.position.set(0.180 * struct129.shoulderB * ps2, 1.426, 0); /* v129 shoulder breadth family */ /* v125 deltoid up with trap */ /* v124 deltoid raised with shoulder line */ delt.rotation.z = -0.32 * ps2; /* v122 pass2 */ /* v122 deltoid sloped along the arm line, rounded cap not square pad */ /* v120 pass5 no pointed shoulder corner */ /* v120 pass4 */ /* v120 pass3 */ /* v120 deltoid elongated down arm, top sunk into lathe shoulder */ /* v119 — deltoid runs DOWN the arm line: sloped shoulder into tapered arm */ /* v118 — deltoid elongated DOWN the arm line and tucked in (x extent 0.241): a muscle taper, not a square shoulder pad */ delt.castShadow = true; torso.add(delt);
         });
@@ -1732,7 +1732,7 @@
         /* a woman's dress: a lathe with a real waist, not a plain cone —
            narrow at the waist, flaring to the hem, generous enough to
            cover the torso underneath at any build */
-        var dressMesh = lathe([[0.02,-0.50],[0.29,-0.50],[0.27,-0.32],[0.232,-0.07],[0.228,0.10],[0.242,0.26],[0.244,0.40],[0.19,0.50],[0.02,0.53]], shirt, 0.78); /* v119 — dress waist/chest softened, no shelf */
+        var dressMesh = lathe([[0.02,-0.50],[0.285,-0.50],[0.272,-0.32],[0.258,-0.07],[0.252,0.10],[0.250,0.26],[0.246,0.40],[0.20,0.50],[0.02,0.53]], shirt, 0.78); /* v148 MODEST loose straight dress: no waist pinch, no chest bump */ /* v119 — dress waist/chest softened, no shelf */
         dressMesh.position.set(0, 0.92, 0); g.add(dressMesh);
         var dressHem = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.012, 8, 18), shirt);
         dressHem.rotation.x = Math.PI/2; dressHem.scale.set(1, 0.8, 1); dressHem.position.set(0, -0.49, 0); dressMesh.add(dressHem);
@@ -2349,7 +2349,7 @@
             lp123.setX(li123, lx123 * lg123); lp123.setZ(li123, lz123 * lg123); }
           lp123.needsUpdate = true; longHair.geometry.computeVertexNormals(); })(); /* v123 long hair grooves */ longHair.scale.set(0.90, 1, 0.34); /* v122 further back: face not framed into oval slot */ /* v120 narrower/further back: stops framing face into a long narrow slot (cashier/regfemale) */ /* v119 pass3 — long hair narrower, no side slabs framing the face */ /* v116 — long hair falls as a tapered sheet with a curved silhouette, not a rectangular board */
         function arm(side){
-          var pivot = new THREE.Group(); pivot.position.set(0.212 * struct129.shoulderB * side, 1.475, 0); /* v129 shoulder breadth family (player neutral) */ pivot.rotation.z = -0.11*side; /* v120 pass4 shoulder joint at real width, arm angles in */ /* v120 pass3 shoulder joint in/down on slope */ /* v119 — arms hang from sloped shoulders, closer to the body (lengths/pivots otherwise unchanged: eat geometry) */ g.add(pivot);
+          var pivot = new THREE.Group(); pivot.position.set(0.252 * struct129.shoulderB * side, 1.475, 0); /* v148 HANDS VISIBLE: shoulder pivot outboard of torso/dress */ /* v129 shoulder breadth family (player neutral) */ pivot.rotation.z = 0.20*side; /* v148 arm angles OUTWARD, hand clear of torso/dress/hip (was -0.11 inward = hands sunk inside body) */ /* v120 pass4 shoulder joint at real width, arm angles in */ /* v120 pass3 shoulder joint in/down on slope */ /* v119 — arms hang from sloped shoulders, closer to the body (lengths/pivots otherwise unchanged: eat geometry) */ g.add(pivot);
           /* a real arm is NOT one shirt-coloured stick: a tapered shirt
              sleeve to the elbow, then a skin forearm — that is also what
              makes arms VISIBLE against a same-coloured torso instead of
@@ -4004,10 +4004,10 @@
         mover.position.x += dt * 3.2; if (mover.position.x > 30) mover.position.x = -30;
         /* staff idle / waves */
         if (waveT > 0){ waveT -= dt; seller.armR.rotation.z = -2.35 + Math.sin(t * 9) * 0.16; seller.armR.rotation.x = 0; }
-        else { seller.armR.rotation.z = 0; seller.armR.rotation.x = Math.sin(t * 1.4) * 0.05; }
+        else { seller.armR.rotation.z = 0.20; seller.armR.rotation.x = Math.sin(t * 1.4) * 0.05; }
         seller.armL.rotation.x = -1.2 + Math.sin(t * 1.4 + 1) * 0.04; seller.elbowL.rotation.x = -0.18; seller.elbowR.rotation.x = -0.14; /* his left arm stays UP, the catalog book held out in his hand over the reception desk, swaying only a touch — the old near-zero sway dropped the arm (and the book) behind the desk where no close-up could see it */
         if (cashWaveT > 0){ cashWaveT -= dt; cashier.armR.rotation.z = 2.35 + Math.sin(t * 9) * 0.16; }
-        else cashier.armR.rotation.z = 0;
+        else cashier.armR.rotation.z = 0.20;
         cashier.elbowR.rotation.x = (cashWaveT > 0) ? 0 : -0.14; /* the waving arm stays straight — at rest it bends a little, like every other hanging arm */
         /* customers wandering the aisles */
         customers.forEach(function(cst, ci){
@@ -4214,7 +4214,7 @@
         if (assistant.g.position.x > 16.7) assistant.g.position.x = 16.7; else if (assistant.g.position.x < -16.7) assistant.g.position.x = -16.7;
         /* waving tata at the door while you are outside */
         if (entered && !insideNow && asstWaveT < 5 && !checkout && !assistantPost && !trolleyFetch && assistant.speed < 0.15) assistant.armR.rotation.z = -2.35 /* v115fix — wave only during the tata window; after it the arm (and basket) come back down as he returns to post */ + Math.sin(t * 6) * 0.16;
-        else if (!checkout) assistant.armR.rotation.z *= Math.max(0, 1 - dt * 6);
+        else if (!checkout) assistant.armR.rotation.z += (0.20 - assistant.armR.rotation.z) * Math.min(1, dt * 6); /* v148 decay to outward rest, not into body */
         if (checkout && !(trolleyPush && trolleyPush.stage === "push")){ assistant.armR.rotation.x = -0.9; assistant.elbowR.rotation.x = -0.2; } /* carrying pose — but never over the two-hands push pose */
         if (typeof pointUntil !== "undefined" && performance.now() < pointUntil && !checkout){
           assistant.armR.rotation.x = -1.25; assistant.armR.rotation.z = -0.15; assistant.elbowR.rotation.x = -0.3;
@@ -4851,14 +4851,14 @@
           if (window.HS_DOOR_HOLD){ dmJob.t = 0.7; doorT = dmJob.t0 + ((dmJob.open ? 1 : 0) - dmJob.t0) * 0.5; }
           doorman.armR.rotation.x = -1.34 - Math.sin(Math.min(dmJob.t / 1.35, 1) * Math.PI) * 0.12; doorman.elbowR.rotation.x = -0.12; /* hand pressed forward onto the glass */
           doorman.armR.rotation.z = -0.08 - doorT * (dmJob.open ? 0.4 : -0.4) * (dmJob.open ? 1 : 1); /* the hand slides along with the panel */
-          if (dmJob.t > 1.35){ doorman.armR.rotation.x = 0; doorman.armR.rotation.z = -0.06; doorman.elbowR.rotation.x = -0.14; dmJob.phase = "wave"; dmJob.t = 0; } /* 1.35 s, not 0.95: the doors need ~1.3 s to slide (doorT eases at 2.4/s), so his palm now stays ON the glass for the whole slide instead of leaving it while the panel was still moving */
+          if (dmJob.t > 1.35){ doorman.armR.rotation.x = 0; doorman.armR.rotation.z = 0.20; doorman.elbowR.rotation.x = -0.14; dmJob.phase = "wave"; dmJob.t = 0; } /* 1.35 s, not 0.95: the doors need ~1.3 s to slide (doorT eases at 2.4/s), so his palm now stays ON the glass for the whole slide instead of leaving it while the panel was still moving */
         } else if (dmJob.phase === "wave"){
           doorman.speed = Math.max(0, doorman.speed - rdt * 3);
           doorman.armR.rotation.z = -2.35 + Math.sin(t * 6) * 0.16; doorman.elbowR.rotation.x = 0;
           if (!dmJob.open && !dmJob.said){ dmJob.said = true; speak(pickLine("farewell", LINES.farewell), doorman); }
           if (dmJob.t > (dmJob.open ? 1.1 : 1.9)){ dmJob.phase = "back"; dmJob.t = 0; }
         } else if (dmJob.phase === "back"){
-          doorman.armR.rotation.z *= Math.max(0, 1 - rdt * 6);
+          doorman.armR.rotation.z += (0.20 - doorman.armR.rotation.z) * Math.min(1, rdt * 6);
           if (walkTo(doorman, DM_SEATV, rdt, 1.3)){ dmJob.phase = "sit"; dmJob.t = 0; }
           swing(doorman, rdt, t, 0.45);
         } else if (dmJob.phase === "sit"){
@@ -4869,7 +4869,7 @@
           var drD = 0.12 - doorman.g.rotation.y;
           while (drD > Math.PI) drD -= Math.PI * 2; while (drD < -Math.PI) drD += Math.PI * 2;
           doorman.g.rotation.y += drD * Math.min(1, rdt * 5);
-          if (k2 >= 1){ dmJob = null; doorman.armR.rotation.z = -0.06; if (dmPending !== null){ var dp2 = dmPending; dmPending = null; if (dp2.open !== gateOpen) startDoorJob(dp2.open, dp2.forLeave, dp2.forInsideLeaver, dp2.who); /* v114 — the queued job re-enters through startDoorJob, so the exit lock (and its inside-leaver exception) is checked again here: a queued entry open from before your exit is refused, never replayed under the lock */ } }
+          if (k2 >= 1){ dmJob = null; doorman.armR.rotation.z = 0.20; if (dmPending !== null){ var dp2 = dmPending; dmPending = null; if (dp2.open !== gateOpen) startDoorJob(dp2.open, dp2.forLeave, dp2.forInsideLeaver, dp2.who); /* v114 — the queued job re-enters through startDoorJob, so the exit lock (and its inside-leaver exception) is checked again here: a queued entry open from before your exit is refused, never replayed under the lock */ } }
         }
       }
       var logoRedraws = []; /* textures that get the brand logo drawn in once it loads */
@@ -8966,7 +8966,7 @@
 
           frameNo138++;
           if (frameNo138 === 1 || (frameNo138 % 20) === 0){ /* v138 detail LOD sweep from frame 1, then 3x/sec */
-            var lodD138 = (qTier >= 4) ? 25 : (TOUCH ? 36 : 100); /* v147 micro-detail LOD 6m touch */ /* v140 tier4 detail 5 m; else 7 m touch / 10 m desktop (squared) */
+            var lodD138 = (qTier >= 4) ? 16 : (TOUCH ? 25 : 100); /* v148 LAG micro LOD 5m touch */ /* v147 micro-detail LOD 6m touch */ /* v140 tier4 detail 5 m; else 7 m touch / 10 m desktop (squared) */
             for (var li138 = 0; li138 < allPeople.length; li138++){
               var lp138 = allPeople[li138];
               if (!lp138.g || !lp138.setDetail) continue;
@@ -8977,7 +8977,7 @@
               if (typeof crInner139 !== "undefined" && crInner139) crInner139.visible = !!(crUnlocked || inCR); /* v139 control-room interior only drawn when unlocked/inside (door leaf, sign, PIN pad stay) */
             }
           }
-          if (!TOUCH || (frameNo138 % ((qTier >= 4) ? 4 : 3)) === 0) renderMirrorReflection(); /* v147 mirror every 3rd frame on touch (RT still 768) */ /* v140 mirror 1/3 at tier4, else 1/2 on touch */
+          if (!TOUCH || (frameNo138 % ((qTier >= 4) ? 5 : 4)) === 0) renderMirrorReflection(); /* v148 LAG mirror every 4th touch frame, RT 768 kept */ /* v147 mirror every 3rd frame on touch (RT still 768) */ /* v140 mirror 1/3 at tier4, else 1/2 on touch */
           if (renderer.shadowMap.enabled && (frameNo138 % 4) === 0) renderer.shadowMap.needsUpdate = true; /* v138 throttled shadow re-render */
           renderer.render(scene, camera);
         } catch(err){ showErr(err.message || String(err)); /* never rethrow: the next frame is already scheduled, so one bad frame must not flood the console or freeze the store behind an error box */ }
