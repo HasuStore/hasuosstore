@@ -1,0 +1,9 @@
+{
+  "description": "A 3D virtual app store for Hasu Store, where you walk through aisles and pick up apps like in a video rental shop.",
+  "entry": "index.html",
+  "managedCronJobs": [],
+  "name": "Hasu Store 3D",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "hasu-store-3d"
+}
